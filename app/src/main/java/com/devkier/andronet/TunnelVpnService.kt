@@ -49,8 +49,8 @@ class TunnelVpnService : VpnService() {
 
             if (proxy.contains(":")) {
                 val parts = proxy.split(":")
-                val proxyHost = parts[0]
-                val proxyPort = parts[1].toIntOrNull() ?: 8080
+                val proxyHost = parts.getOrElse(0) { "" }
+                val proxyPort = parts.getOrElse(1) { "8080" }.toIntOrNull() ?: 8080
                 sendLog("[*] Injecting Payload via $proxyHost:$proxyPort...")
 
                 val socket = Socket(proxyHost, proxyPort)
@@ -87,7 +87,7 @@ class TunnelVpnService : VpnService() {
                 .setMtu(1500)
 
             vpnInterface = builder.establish()
-            sendLog("[+] VPN TUN Interface Active! Ready to browse.")
+            sendLog("[✔] VPN TUN Interface Active! Ready to browse.")
 
         } catch (e: Exception) {
             sendLog("[!] Connection Failed: ${e.message}")
