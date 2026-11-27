@@ -3,16 +3,21 @@ package com.devkier.andronet
 import android.content.Intent
 import android.net.VpnService
 import android.os.ParcelFileDescriptor
+import com.jcraft.jsch.ChannelDirectTCPIP
 import com.jcraft.jsch.JSch
 import com.jcraft.jsch.Session
 import kotlinx.coroutines.*
+import java.io.InputStream
 import java.io.OutputStream
+import java.net.InetAddress
+import java.net.ServerSocket
 import java.net.Socket
 
 class TunnelVpnService : VpnService() {
 
     private var vpnInterface: ParcelFileDescriptor? = null
     private var sshSession: Session? = null
+    private var socksServer: ServerSocket? = null
     private val serviceJob = SupervisorJob()
     private val scope = CoroutineScope(Dispatchers.IO + serviceJob)
 
@@ -76,7 +81,7 @@ class TunnelVpnService : VpnService() {
             session.connect()
             sshSession = session
 
-            session.setPortForwardingD("127.0.0.1", 1080)
+            startLocalSocks5(session, 1080)
             sendLog("[+] SSH Connected! Local SOCKS5 active at 127.0.0.1:1080")
 
             val builder = Builder()
@@ -95,8 +100,100 @@ class TunnelVpnService : VpnService() {
         }
     }
 
+    private fun startLocalSocks5(session: Session, localPort: Int) {
+        socksServer = ServerSocket(localPort, 50, InetAddress.getByName("127.0.0.1"))
+        scope.launch {
+            while (session.isConnected && socksServer?.isClosed == false) {
+                try {
+                    val client = socksServer?.accept() ?: break
+                    launch { handleSocksClient(session, client) }
+                } catch (_: Exception) {
+                    break
+                }
+            }
+        }
+    }
+
+    private fun handleSocksClient(session: Session, client: Socket) {
+        try {
+            val input = client.getInputStream()
+            val output = client.getOutputStream()
+
+            val ver = input.read()
+            val nMethods = input.read()
+            if (ver != 5 || nMethods <= 0) {
+                client.close()
+                return
+            }
+            val methods = ByteArray(nMethods)
+            input.read(methods)
+            output.write(byteArrayOf(0x05, 0x00))
+            output.flush()
+
+            val reqHeader = ByteArray(4)
+            input.read(reqHeader)
+            val addrType = reqHeader[3].toInt() and 0xFF
+            val destHost = when (addrType) {
+                1 -> {
+                    val ip = ByteArray(4)
+                    input.read(ip)
+                    InetAddress.getByAddress(ip).hostAddress ?: ""
+                }
+                3 -> {
+                    val len = input.read()
+                    val domain = ByteArray(len)
+                    input.read(domain)
+                    String(domain)
+                }
+                else -> {
+                    client.close()
+                    return
+                }
+            }
+            val portBytes = ByteArray(2)
+            input.read(portBytes)
+            val destPort = ((portBytes[0].toInt() and 0xFF) shl 8) or (portBytes[1].toInt() and 0xFF)
+
+            val channel = session.openChannel("direct-tcpip") as ChannelDirectTCPIP
+            channel.setHost(destHost)
+            channel.setPort(destPort)
+            channel.connect(10000)
+
+            output.write(byteArrayOf(0x05, 0x00, 0x00, 0x01, 0, 0, 0, 0, 0, 0))
+            output.flush()
+
+            val chIn = channel.inputStream
+            val chOut = channel.outputStream
+
+            val t1 = Thread { pipeStream(input, chOut) }
+            val t2 = Thread { pipeStream(chIn, output) }
+            t1.start()
+            t2.start()
+            t1.join()
+            t2.join()
+
+            channel.disconnect()
+            client.close()
+        } catch (_: Exception) {
+            try { client.close() } catch (_: Exception) {}
+        }
+    }
+
+    private fun pipeStream(src: InputStream, dst: OutputStream) {
+        try {
+            val buf = ByteArray(4096)
+            var len: Int
+            while (src.read(buf).also { len = it } != -1) {
+                dst.write(buf, 0, len)
+                dst.flush()
+            }
+        } catch (_: Exception) {
+        }
+    }
+
     private fun disconnect() {
         try {
+            socksServer?.close()
             sshSession?.disconnect()
             vpnInterface?.close()
         } catch (_: Exception) {
