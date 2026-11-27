@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#0D1117"
+    android:padding="16dp">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical">
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="AndroNet VPN"
+            android:textColor="#00E676"
+            android:textSize="26sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="DevKier Project - SSH / Payload / SlowDNS"
+            android:textColor="#8B949E"
+            android:textSize="13sp"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="TUNNEL MODE"
+            android:textColor="#58A6FF"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <RadioGroup
+            android:id="@+id/rgMode"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:layout_marginBottom="12dp">
+
+            <RadioButton
+                android:id="@+id/rbSshPayload"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:checked="true"
+                android:text="SSH + Payload"
+                android:textColor="#FFFFFF" />
+
+            <RadioButton
+                android:id="@+id/rbSlowDns"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:text="SlowDNS (DNSTT)"
+                android:textColor="#FFFFFF" />
+        </RadioGroup>
+
+        <EditText
+            android:id="@+id/etHost"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="SSH Host / IP (e.g. sg1.vpnjantit.com)"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#6E7681"
+            android:backgroundTint="#30363D"
+            android:inputType="textUri" />
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+
+            <EditText
+                android:id="@+id/etPort"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="SSH Port (22 / 443)"
+                android:text="22"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#6E7681"
+                android:backgroundTint="#30363D"
+                android:inputType="number" />
+
+            <EditText
+                android:id="@+id/etProxy"
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:hint="Remote Proxy:Port"
+                android:textColor="#FFFFFF"
+                android:textColorHint="#6E7681"
+                android:backgroundTint="#30363D"
+                android:inputType="text" />
+        </LinearLayout>
+
+        <EditText
+            android:id="@+id/etUser"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="SSH Username"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#6E7681"
+            android:backgroundTint="#30363D"
+            android:inputType="text" />
+
+        <EditText
+            android:id="@+id/etPass"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="SSH Password"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#6E7681"
+            android:backgroundTint="#30363D"
+            android:inputType="textPassword"
+            android:layout_marginBottom="12dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="CUSTOM HTTP PAYLOAD / SNI"
+            android:textColor="#58A6FF"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etPayload"
+            android:layout_width="match_parent"
+            android:layout_height="90dp"
+            android:gravity="top|start"
+            android:hint="GET / HTTP/1.1[crlf]Host: bug.host.com[crlf]Upgrade: websocket[crlf][crlf]"
+            android:text="GET / HTTP/1.1[crlf]Host: m.viber.com[crlf]Connection: Keep-Alive[crlf][crlf]"
+            android:textColor="#00E676"
+            android:textColorHint="#6E7681"
+            android:textSize="12sp"
+            android:background="#161B22"
+            android:padding="8dp"
+            android:layout_marginBottom="12dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="SLOWDNS SETTINGS (OPTIONAL)"
+            android:textColor="#58A6FF"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <EditText
+            android:id="@+id/etNameserver"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="Nameserver (NS)"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#6E7681"
+            android:backgroundTint="#30363D" />
+
+        <EditText
+            android:id="@+id/etPubKey"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:hint="DNS Public Key"
+            android:textColor="#FFFFFF"
+            android:textColorHint="#6E7681"
+            android:backgroundTint="#30363D"
+            android:layout_marginBottom="16dp" />
+
+        <Button
+            android:id="@+id/btnConnect"
+            android:layout_width="match_parent"
+            android:layout_height="52dp"
+            android:text="START ANDRONET"
+            android:textStyle="bold"
+            android:textColor="#0D1117"
+            android:backgroundTint="#00E676"
+            android:layout_marginBottom="16dp" />
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:text="TUNNEL LOGS"
+            android:textColor="#8B949E"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/tvLogs"
+            android:layout_width="match_parent"
+            android:layout_height="160dp"
+            android:background="#161B22"
+            android:padding="10dp"
+            android:text="[AndroNet - DevKier Project Ready]"
+            android:textColor="#C9D1D9"
+            android:textSize="11sp"
+            android:fontFamily="monospace" />
+
+    </LinearLayout>
+</ScrollView>
